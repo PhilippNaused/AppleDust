@@ -9,10 +9,11 @@ publish = false
 
 [dependencies]
 static_assertions_next = "1.1"
+shuffling-allocator = { version = "1.1.2", optional = true }
 
 [features]
 default = ["track_alloc"]
-track_alloc = []
+track_alloc = ["dep:shuffling-allocator"]
 
 [lints.clippy]
 # cargo_common_metadata = "warn"

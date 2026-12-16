@@ -1,3 +1,4 @@
+use shuffling_allocator::ShufflingAllocator;
 use std::{
     alloc::{GlobalAlloc, Layout},
     sync::atomic::{AtomicU64, Ordering},
@@ -16,21 +17,23 @@ const ORDERING: Ordering = Ordering::Relaxed;
 /// #[global_allocator]
 /// static ALLOCATOR: AllocTracker<std::alloc::System> = AllocTracker::system();
 /// ```
-pub struct AllocTracker<A: GlobalAlloc> {
-    inner: A,
+pub struct AllocTracker<A: 'static + GlobalAlloc> {
+    inner: ShufflingAllocator<A>,
 }
 
 impl AllocTracker<std::alloc::System> {
     /// Wraps the system allocator.
     pub const fn system() -> Self {
-        Self::new(std::alloc::System)
+        Self::new(&std::alloc::System)
     }
 }
 
 impl<A: GlobalAlloc> AllocTracker<A> {
     /// Wraps a custom allocator.
-    pub const fn new(inner: A) -> Self {
-        Self { inner }
+    pub const fn new(inner: &'static A) -> Self {
+        Self {
+            inner: shuffling_allocator::wrap!(inner),
+        }
     }
 }
 
