@@ -1,5 +1,5 @@
 #:property TargetFramework=net10.0
-#:property LangVersion=14.0
+#:property LangVersion=latest
 #:property PublishAot=false
 #:project ..\src\AppleDust\AppleDust.csproj
 

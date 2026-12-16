@@ -10,7 +10,7 @@ Set-StrictMode -Version 3.0
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
-dotnet publish "./samples/$Name.cs" -p:PublishAot=false
+dotnet publish "./samples/$Name.cs" -p:PublishAot=false -p:NuGetAudit=false
 
 if ($IsWindows) {
   $exe = Get-ChildItem -Path "./samples/artifacts/$Name/$Name.exe"
