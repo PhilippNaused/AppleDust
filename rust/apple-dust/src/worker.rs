@@ -56,14 +56,15 @@ impl<'a> AppleWorker<'a> {
         std::io::Error::new(std::io::ErrorKind::InvalidInput, msg)
     }
 
-    pub fn test(mut self) -> ! {
+    pub fn test(mut self, max: Option<u64>) -> std::io::Result<()> {
         println!("testing...");
         let mut overhead = 0.0;
         for b in &mut self.benchmarks {
             println!("warming up: {}", b.as_ref().name());
             b.as_mut().pilot(Duration::from_millis(500));
         }
-        loop {
+        let max = max.unwrap_or(u64::MAX);
+        for _ in 0..max {
             for b in &mut self.benchmarks {
                 let b = b.as_mut();
                 let sample = b.sample(b.iters());
@@ -81,6 +82,7 @@ impl<'a> AppleWorker<'a> {
                 }
             }
         }
+        Ok(())
     }
 
     pub fn work(mut self) -> std::io::Result<()> {

@@ -64,16 +64,18 @@ impl<'a> BenchmarkBuilder<'a> {
         worker::AppleWorker::new(self.benchmarks)
     }
 
-    pub fn test(self) -> ! {
-        self.build().test()
+    pub fn test(self, max: Option<u64>) -> std::io::Result<()> {
+        self.build().test(max)
     }
 
     pub fn run(self) -> std::io::Result<()> {
         let worker = self.build();
-        if env::args().any(|a| a == "test") {
-            worker.test();
+        if env::args().nth(1) == Some("test".to_owned()) {
+            let max: Option<u64> = env::args().nth(2).and_then(|s| s.parse::<u64>().ok());
+            worker.test(max)
+        } else {
+            worker.work()
         }
-        worker.work()
     }
 }
 
